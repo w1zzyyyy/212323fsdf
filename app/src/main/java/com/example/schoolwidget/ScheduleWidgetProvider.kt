@@ -333,7 +333,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     } else {
                         upcoming.joinToString("\n") { item ->
                             if (compact) {
-                                "${item.emoji} ${item.subject} · ${item.startTime.format(Lesson.FMT)} · ${shortRoom(item.room)}"
+                                "${item.emoji} ${item.subject}  ·  ${item.startTime.format(Lesson.FMT)}  ·  ${shortRoom(item.room)}"
                             } else {
                                 "${item.emoji} ${item.subject}\n" +
                                     "${item.startTime.format(Lesson.FMT)} · ${shortRoom(item.room)}"
