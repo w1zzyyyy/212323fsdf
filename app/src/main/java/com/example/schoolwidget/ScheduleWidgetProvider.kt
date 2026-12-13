@@ -239,12 +239,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             if (choice == null) {
 
-                views.setTextViewText(R.id.timer_value, "— мин")
-                views.setViewVisibility(R.id.timer_unit, View.GONE)
-                views.setImageViewBitmap(
-                    R.id.timer_ring,
-                    timerRingBitmap(context, 0f, accentForTimer(context), panelForTimer(context))
-                )
                 views.setTextViewText(R.id.label_next, "РАСПИСАНИЕ")
                 views.setTextViewText(R.id.next_subject, "Уроков нет")
                 views.setTextViewText(R.id.room_chip, "кб:—")
@@ -256,26 +250,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             } else {
 
                 val lesson = choice.lesson
-
-                val timerMinutes: String
-                val timerProgress: Float
-                if (choice.active) {
-                    val totalSeconds = Duration.between(lesson.startTime, lesson.endTime)
-                        .seconds.coerceAtLeast(1)
-                    val remainingSeconds = Duration.between(now, lesson.endTime)
-                        .seconds.coerceAtLeast(0)
-                    timerMinutes = ((remainingSeconds + 59) / 60).toString()
-                    timerProgress = (remainingSeconds.toFloat() / totalSeconds).coerceIn(0f, 1f)
-                } else {
-                    timerMinutes = "—"
-                    timerProgress = 0f
-                }
-                views.setTextViewText(R.id.timer_value, "$timerMinutes мин")
-                views.setViewVisibility(R.id.timer_unit, View.GONE)
-                views.setImageViewBitmap(
-                    R.id.timer_ring,
-                    timerRingBitmap(context, timerProgress, accentForTimer(context), panelForTimer(context))
-                )
 
                 val dayLabel =
                     if (choice.day == today.dayOfWeek) {
@@ -505,12 +479,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             val cards = prefs.getInt(
                 "cards",
-                Color.rgb(37, 46, 59)
+                Color.rgb(255, 255, 255)
             )
 
             val accent = prefs.getInt(
                 "accent",
-                Color.rgb(174, 187, 208)
+                Color.rgb(139, 116, 213)
             )
 
             val brightness = prefs.getInt(
@@ -538,7 +512,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val safeWidth = if (widthDp > 0) widthDp else 280
             val safeHeight = if (heightDp > 0) heightDp else 140
             val cardHeight = (safeHeight - 50).coerceAtLeast(42)
-            val leftWidth = ((safeWidth - 16) * 0.54f).toInt().coerceAtLeast(80)
+            val leftWidth = ((safeWidth - 16) * 0.39f).toInt().coerceAtLeast(72)
             val rightWidth = (safeWidth - 16 - leftWidth).coerceAtLeast(70)
 
             paintSurface(
@@ -579,8 +553,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.day_label, ink)
             views.setTextColor(R.id.homework, ink)
             views.setTextColor(R.id.room_chip, contrast(chip))
-            views.setTextColor(R.id.timer_value, ink)
-            views.setTextColor(R.id.timer_unit, ink)
         }
     }
 }
