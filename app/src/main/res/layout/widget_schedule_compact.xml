@@ -138,8 +138,9 @@
                                     android:layout_height="wrap_content"
                                     android:text="32"
                                     android:textColor="#FFFFFF"
-                                    android:textSize="17sp"
-                                    android:textStyle="bold" />
+                                    android:textSize="13sp"
+                                    android:textStyle="bold"
+                                    android:maxLines="1" />
 
                                 <TextView
                                     android:id="@+id/timer_unit"
@@ -201,9 +202,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:orientation="vertical"
-                    android:gravity="center_vertical"
+                    android:gravity="top"
                     android:background="@drawable/liquid_panel_bg"
-                    android:padding="7dp">
+                    android:padding="8dp">
 
                     <TextView
                         android:id="@+id/label_further"
@@ -225,7 +226,8 @@
                         android:textSize="10sp"
                         android:ellipsize="end"
                         android:breakStrategy="simple"
-                        android:lineSpacingExtra="0dp"
+                        android:lineSpacingExtra="4dp"
+                        android:includeFontPadding="false"
                         android:maxLines="2" />
 
                     <TextView
