@@ -29,12 +29,12 @@ class MainActivity : Activity() {
         getSharedPreferences("school_theme", MODE_PRIVATE)
     }
 
-    private var backgroundColor = Color.rgb(23, 28, 37)
-    private var cardColor = Color.rgb(37, 46, 59)
-    private var accentColor = Color.rgb(174, 187, 208)
+    private var backgroundColor = Color.rgb(243, 239, 255)
+    private var cardColor = Color.rgb(255, 255, 255)
+    private var accentColor = Color.rgb(139, 116, 213)
     private var brightness = 100
 
-    private val mutedColor = Color.rgb(181, 192, 208)
+    private val mutedColor = Color.rgb(112, 105, 132)
 
     private lateinit var root: LinearLayout
     private lateinit var page: LinearLayout
@@ -52,17 +52,17 @@ class MainActivity : Activity() {
     private fun loadTheme() {
         backgroundColor = prefs.getInt(
             "background",
-            Color.rgb(23, 28, 37)
+            Color.rgb(243, 239, 255)
         )
 
         cardColor = prefs.getInt(
             "cards",
-            Color.rgb(37, 46, 59)
+            Color.rgb(255, 255, 255)
         )
 
         accentColor = prefs.getInt(
             "accent",
-            Color.rgb(174, 187, 208)
+            Color.rgb(139, 116, 213)
         )
 
         brightness = prefs.getInt("brightness", 100)
@@ -652,6 +652,7 @@ class MainActivity : Activity() {
         addSpace(page, 9)
 
         val presets = listOf(
+            Triple("Лаванда", Color.rgb(243, 239, 255), Color.rgb(255, 255, 255)),
             Triple("Графит", Color.rgb(23, 28, 37), Color.rgb(37, 46, 59)),
             Triple("Лес", Color.rgb(35, 43, 31), Color.rgb(65, 77, 52)),
             Triple("Океан", Color.rgb(18, 35, 49), Color.rgb(34, 61, 78)),
@@ -674,6 +675,7 @@ class MainActivity : Activity() {
                         "Океан" -> Color.rgb(142, 200, 230)
                         "Светлая" -> Color.rgb(75, 96, 130)
                         "Бордовая" -> Color.rgb(231, 179, 196)
+                        "Лаванда" -> Color.rgb(139, 116, 213)
                         else -> Color.rgb(174, 187, 208)
                     }
                     brightness = 100
@@ -748,9 +750,9 @@ class MainActivity : Activity() {
         addCard(
             page,
             makeButton("Сбросить оформление") {
-                backgroundColor = Color.rgb(23, 28, 37)
-                cardColor = Color.rgb(37, 46, 59)
-                accentColor = Color.rgb(174, 187, 208)
+                backgroundColor = Color.rgb(243, 239, 255)
+                cardColor = Color.rgb(255, 255, 255)
+                accentColor = Color.rgb(139, 116, 213)
                 brightness = 100
                 saveTheme()
                 render()
