@@ -1,6 +1,7 @@
 package com.example.schoolwidget
 
 import android.app.PendingIntent
+import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -11,6 +12,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Typeface
+import java.time.Duration
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -39,9 +42,10 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
+        super.onReceive(context)
 
         when (intent.action) {
+            ACTION_MINUTE_TICK,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -49,10 +53,68 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarm.cancel(minuteTickPendingIntent(context))
+    }
+
     companion object {
+
+        private const val ACTION_MINUTE_TICK = "com.example.schoolwidget.MINUTE_TICK"
 
         private val dateFormat =
             DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+        private fun minuteTickPendingIntent(context: Context): PendingIntent {
+            val intent = Intent(context, ScheduleWidgetProvider::class.java).apply {
+                action = ACTION_MINUTE_TICK
+            }
+            return PendingIntent.getBroadcast(
+                context, 7318, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun ensureMinuteUpdates(context: Context) {
+            val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarm.setInexactRepeating(
+                AlarmManager.RTC,
+                System.currentTimeMillis() + 60_000L,
+                60_000L,
+                minuteTickPendingIntent(context)
+            )
+        }
+
+        private fun timerRingBitmap(
+            context: Context,
+            progress: Float,
+            accent: Int,
+            panel: Int,
+            sizeDp: Int = 56
+        ): Bitmap {
+            val density = context.resources.displayMetrics.density
+            val size = (sizeDp * density).toInt().coerceAtLeast(48)
+            val stroke = 5f * density
+            val inset = stroke / 2f + 1f
+            val bounds = RectF(inset, inset, size - inset, size - inset)
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = mix(panel, accent, 0.22f)
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+            }
+            val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accent
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                strokeCap = Paint.Cap.ROUND
+            }
+            canvas.drawArc(bounds, -90f, 360f, false, track)
+            canvas.drawArc(bounds, -90f, 360f * progress.coerceIn(0f, 1f), false, arc)
+            return bitmap
+        }
 
         private data class LessonChoice(
             val day: DayOfWeek,
@@ -139,6 +201,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             id: Int
         ) {
 
+            ensureMinuteUpdates(context)
+
             val options = manager.getAppWidgetOptions(id)
             val height = maxOf(
                 options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
@@ -175,6 +239,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             if (choice == null) {
 
+                views.setTextViewText(R.id.timer_value, "—")
+                views.setTextViewText(R.id.timer_unit, "МИН")
+                views.setImageViewBitmap(
+                    R.id.timer_ring,
+                    timerRingBitmap(context, 0f, accentForTimer(context), panelForTimer(context))
+                )
                 views.setTextViewText(R.id.label_next, "РАСПИСАНИЕ")
                 views.setTextViewText(R.id.next_subject, "Уроков нет")
                 views.setTextViewText(R.id.room_chip, "кб:—")
@@ -186,6 +256,26 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             } else {
 
                 val lesson = choice.lesson
+
+                val timerMinutes: String
+                val timerProgress: Float
+                if (choice.active) {
+                    val totalSeconds = Duration.between(lesson.startTime, lesson.endTime)
+                        .seconds.coerceAtLeast(1)
+                    val remainingSeconds = Duration.between(now, lesson.endTime)
+                        .seconds.coerceAtLeast(0)
+                    timerMinutes = ((remainingSeconds + 59) / 60).toString()
+                    timerProgress = (remainingSeconds.toFloat() / totalSeconds).coerceIn(0f, 1f)
+                } else {
+                    timerMinutes = "—"
+                    timerProgress = 0f
+                }
+                views.setTextViewText(R.id.timer_value, timerMinutes)
+                views.setTextViewText(R.id.timer_unit, "МИН")
+                views.setImageViewBitmap(
+                    R.id.timer_ring,
+                    timerRingBitmap(context, timerProgress, accentForTimer(context), panelForTimer(context))
+                )
 
                 val dayLabel =
                     if (choice.day == today.dayOfWeek) {
@@ -296,6 +386,16 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.next_subject, open)
 
             manager.updateAppWidget(id, views)
+        }
+
+        private fun accentForTimer(context: Context): Int {
+            val prefs = context.getSharedPreferences("school_theme", Context.MODE_PRIVATE)
+            return prefs.getInt("accent", Color.rgb(174, 187, 208))
+        }
+
+        private fun panelForTimer(context: Context): Int {
+            val prefs = context.getSharedPreferences("school_theme", Context.MODE_PRIVATE)
+            return prefs.getInt("cards", Color.rgb(37, 46, 59))
         }
 
         private fun luminance(color: Int): Int {
@@ -479,6 +579,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.day_label, ink)
             views.setTextColor(R.id.homework, ink)
             views.setTextColor(R.id.room_chip, contrast(chip))
+            views.setTextColor(R.id.timer_value, ink)
+            views.setTextColor(R.id.timer_unit, ink)
         }
     }
 }
