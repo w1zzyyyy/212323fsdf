@@ -239,8 +239,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             if (choice == null) {
 
-                views.setTextViewText(R.id.timer_value, "—")
-                views.setTextViewText(R.id.timer_unit, "МИН")
+                views.setTextViewText(R.id.timer_value, "— мин")
+                views.setViewVisibility(R.id.timer_unit, View.GONE)
                 views.setImageViewBitmap(
                     R.id.timer_ring,
                     timerRingBitmap(context, 0f, accentForTimer(context), panelForTimer(context))
@@ -270,8 +270,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     timerMinutes = "—"
                     timerProgress = 0f
                 }
-                views.setTextViewText(R.id.timer_value, timerMinutes)
-                views.setTextViewText(R.id.timer_unit, "МИН")
+                views.setTextViewText(R.id.timer_value, "$timerMinutes мин")
+                views.setViewVisibility(R.id.timer_unit, View.GONE)
                 views.setImageViewBitmap(
                     R.id.timer_ring,
                     timerRingBitmap(context, timerProgress, accentForTimer(context), panelForTimer(context))
@@ -333,7 +333,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     } else {
                         upcoming.joinToString("\n") { item ->
                             if (compact) {
-                                "${item.emoji} ${item.subject} · ${item.startTime.format(Lesson.FMT)}"
+                                "${item.emoji} ${item.subject} · ${item.startTime.format(Lesson.FMT)} · ${shortRoom(item.room)}"
                             } else {
                                 "${item.emoji} ${item.subject}\n" +
                                     "${item.startTime.format(Lesson.FMT)} · ${shortRoom(item.room)}"
