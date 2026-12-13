@@ -390,12 +390,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
         private fun accentForTimer(context: Context): Int {
             val prefs = context.getSharedPreferences("school_theme", Context.MODE_PRIVATE)
-            return prefs.getInt("accent", Color.rgb(174, 187, 208))
+            return prefs.getInt("accent", Color.rgb(139, 116, 213))
         }
 
         private fun panelForTimer(context: Context): Int {
             val prefs = context.getSharedPreferences("school_theme", Context.MODE_PRIVATE)
-            return prefs.getInt("cards", Color.rgb(37, 46, 59))
+            return prefs.getInt("cards", Color.rgb(255, 255, 255))
         }
 
         private fun luminance(color: Int): Int {
@@ -500,7 +500,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
 
             val background = prefs.getInt(
                 "background",
-                Color.rgb(23, 28, 37)
+                Color.rgb(243, 239, 255)
             )
 
             val cards = prefs.getInt(
